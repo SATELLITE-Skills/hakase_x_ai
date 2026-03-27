@@ -10,7 +10,21 @@ description: X運用の4段フロー（プランニング→X API v2で投稿検
 **このルールはワークフローより優先する。例外なし。**
 
 ### セッション開始時（最初の一手）
-ワークフローに入る前に、**必ず最初に** `python scripts/git_sync.py init` を実行する。
+
+#### 0. リポジトリのクローン確認
+ローカルにリポジトリが存在しない場合は、**何よりも先に**クローンする:
+
+```bash
+git clone https://github.com/SATELLITE-Skills/hakase_x_ai.git
+cd hakase_x_ai
+```
+
+クローン済みなら次へ。
+
+#### 1. git pull で最新取得
+```bash
+python scripts/git_sync.py init
+```
 これをスキップしてはならない。最新のスキル・ナレッジ・フィードバックを取得するため。
 
 ### セッション中（細かく何度もプッシュ）
@@ -29,6 +43,8 @@ description: X運用の4段フロー（プランニング→X API v2で投稿検
 ## ワークフロー
 
 ```
+[git clone（未クローンの場合）]
+     ↓
 [git pull]  ← セッション開始
      ↓
 [全データ読み込み]  ← settings / feedback / knowledge / past_post / competitive-benchmark / logs
