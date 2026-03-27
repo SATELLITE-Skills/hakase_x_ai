@@ -19,9 +19,29 @@ import urllib.parse
 import uuid
 from typing import Any, Dict, List
 
+from pathlib import Path
+
 import httpx
 
 X_API_BASE = "https://api.x.com/2"
+
+
+def _load_env_file() -> None:
+    """プロジェクトルートの .env を読み込み、未設定の環境変数をセットする。"""
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
 
 
 # ─── OAuth 1.0a 署名 ───────────────────────────────
@@ -149,6 +169,8 @@ def main() -> None:
     p.add_argument("--max-results", "-n", type=int, default=10, help="取得件数 (10–100)")
     p.add_argument("-o", "--output", help="出力ファイル（省略時は標準出力）")
     args = p.parse_args()
+
+    _load_env_file()
 
     consumer_key = os.environ.get("X_API_KEY", "").strip()
     consumer_secret = os.environ.get("X_API_SECRET", "").strip()
